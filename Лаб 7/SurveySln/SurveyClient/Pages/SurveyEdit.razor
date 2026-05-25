@@ -1,0 +1,64 @@
+@page "/surveys/create"
+@page "/surveys/edit/{id:long}"
+@inject HttpClient Http
+@inject NavigationManager Navigation
+@attribute [Authorize]
+
+<h3>@(IsEdit ? "Edit Survey" : "Create Survey")</h3>
+
+<EditForm Model="survey" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Title</label>
+        <InputText @bind-Value="survey.Title" class="form-control" />
+        <ValidationMessage For="@(() => survey.Title)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <InputTextArea @bind-Value="survey.Description" class="form-control" />
+        <ValidationMessage For="@(() => survey.Description)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <InputText @bind-Value="survey.Category" class="form-control" />
+        <ValidationMessage For="@(() => survey.Category)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="/surveys" class="btn btn-secondary">Cancel</a>
+</EditForm>
+
+@code {
+    [Parameter] public long Id { get; set; }
+    private Survey survey = new();
+    private bool IsEdit => Id != 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (IsEdit)
+        {
+            var result = await Http.GetFromJsonAsync<Survey>($"api/surveys/{Id}");
+            if (result != null)
+            {
+                survey = result;
+            }
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (IsEdit)
+        {
+            await Http.PutAsJsonAsync($"api/surveys/{Id}", survey);
+        }
+        else
+        {
+            await Http.PostAsJsonAsync("api/surveys", survey);
+        }
+        Navigation.NavigateTo("/surveys");
+    }
+}

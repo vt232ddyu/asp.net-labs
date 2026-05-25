@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+*/bin/
+*/obj/
+*.user
+*.suo
+
+# Пакети NuGet
+packages/

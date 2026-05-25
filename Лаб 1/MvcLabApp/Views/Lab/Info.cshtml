@@ -1,0 +1,34 @@
+﻿@{
+    ViewData["Title"] = "Інформація про лабораторну";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center text-primary">Звіт про виконання лабораторної роботи</h2>
+
+    <table class="table table-bordered table-striped table-hover shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th style="width: 30%;">Критерій</th>
+                <th>Опис / Значення</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Номер лабораторної</strong></td>
+                <td>Лабораторна робота № @ViewBag.LabNumber</td>
+            </tr>
+            <tr>
+                <td><strong>Тема роботи</strong></td>
+                <td>@ViewBag.Topic</td>
+            </tr>
+            <tr>
+                <td><strong>Мета роботи</strong></td>
+                <td>@ViewBag.Goal</td>
+            </tr>
+            <tr>
+                <td><strong>Виконавець</strong></td>
+                <td class="text-success fw-bold">@ViewBag.Author</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,28 @@
+﻿@model SurveyPortal.Models.ViewModels.SurveysListViewModel
+
+<div class="row mb-4">
+    <div class="col-12 text-center text-md-start">
+        <h1 class="display-5 fw-bold text-dark">Доступні опитування</h1>
+        <p class="text-muted fs-5">Оберіть цікаву для вас тему та поділіться своєю думкою з іншими.</p>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var s in Model.Surveys)
+    {
+        <partial name="SurveySummary" model="s" />
+    }
+</div>
+
+<nav aria-label="Page navigation" class="mt-5">
+    <ul class="pagination justify-content-center shadow-sm d-inline-flex rounded">
+        @for (int i = 1; i <= Model.PagingInfo.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.PagingInfo.CurrentPage ? "active" : "")">
+                <a class="page-link px-4 py-2" asp-action="Index" asp-route-surveyPage="@i" asp-route-category="@Model.CurrentCategory">
+                    @i
+                </a>
+            </li>
+        }
+    </ul>
+</nav>

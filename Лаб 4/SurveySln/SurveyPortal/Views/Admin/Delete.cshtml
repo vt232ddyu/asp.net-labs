@@ -1,0 +1,15 @@
+﻿@model SurveyPortal.Models.Survey
+
+<div class="container mt-4">
+    <div class="alert alert-danger shadow-sm">
+        <h4>Увага! Підтвердження видалення</h4>
+        <p>Ви впевнені, що хочете остаточно видалити опитування <strong>"@Model.Title"</strong> та всі пов'язані з ним питання?</p>
+
+        <form asp-action="DeleteConfirm" method="post" class="mt-3">
+            <input type="hidden" name="SurveyID" value="@Model.SurveyID" />
+
+            <button type="submit" class="btn btn-danger">Так, видалити запис</button>
+            <a asp-action="Index" class="btn btn-secondary">Скасувати дію</a>
+        </form>
+    </div>
+</div>

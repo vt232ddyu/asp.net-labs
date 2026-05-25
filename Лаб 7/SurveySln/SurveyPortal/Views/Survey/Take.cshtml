@@ -1,0 +1,144 @@
+﻿@model SurveyProgress
+@{
+    var survey = ViewBag.Survey as Survey;
+    ViewBag.Title = survey?.Title;
+}
+
+<div class="card shadow border-0 p-4 mb-4">
+    <h2 class="fw-bold text-dark">@survey?.Title</h2>
+    <p class="text-muted">Категорія: <span class="badge bg-secondary">@survey?.Category</span></p>
+    <p class="lead">@survey?.Description</p>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        ℹ️ @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form method="post" id="surveyForm">
+    <input type="hidden" name="surveyId" value="@Model.SurveyId" />
+
+    <div class="card shadow-sm border-0 mb-3 p-3">
+        <label class="form-label fw-bold">1. Що ви думаєте про розвиток цієї сфери найближчим часом?</label>
+        <textarea name="answers[Question1]" class="form-control" rows="3">@(Model.Answers.ContainsKey("Question1") ? Model.Answers["Question1"] : "")</textarea>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 p-3">
+        <label class="form-label fw-bold">2. Оцініть актуальність теми від 1 до 5:</label>
+        <select name="answers[Question2]" class="form-select">
+            @if (!Model.Answers.ContainsKey("Question2"))
+            {
+                <option value="" selected>-- Оберіть оцінку --</option>
+            }
+            else
+            {
+                <option value="">-- Оберіть оцінку --</option>
+            }
+            @if (Model.Answers.ContainsKey("Question2") && Model.Answers["Question2"] == "1")
+            {
+                <option value="1" selected>1 - Зовсім не актуально</option>
+            }
+            else
+            {
+                <option value="1">1 - Зовсім не актуально</option>
+            }
+            @if (Model.Answers.ContainsKey("Question2") && Model.Answers["Question2"] == "3")
+            {
+                <option value="3" selected>3 - Нейтрально</option>
+            }
+            else
+            {
+                <option value="3">3 - Нейтрально</option>
+            }
+            @if (Model.Answers.ContainsKey("Question2") && Model.Answers["Question2"] == "5")
+            {
+                <option value="5" selected>5 - Надзвичайно важливо</option>
+            }
+            else
+            {
+                <option value="5">5 - Надзвичайно важливо</option>
+            }
+        </select>
+    </div>
+
+    <div class="d-flex gap-3">
+        <button type="submit" formaction="@Url.Action("SaveDraft", "Survey")" class="btn btn-warning px-4 py-2 text-dark fw-bold rounded-pill shadow-sm">
+            💾 Зберегти чернетку (в Сесію)
+        </button>
+        <button type="button" id="submitSurveyBtn" class="btn btn-success px-4 py-2 fw-bold rounded-pill shadow-sm">
+            🚀 Завершити та надіслати
+        </button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-light px-4 py-2 border rounded-pill">Назад</a>
+    </div>
+</form>
+
+<div id="surveyResults" class="mt-4">
+    <h3>Результати опитування (оновлюються в реальному часі):</h3>
+    <div id="resultsContainer"></div>
+</div>
+
+@section scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/3.1.10/signalr.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const surveyId = @Model.SurveyId;
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/surveyhub")
+                .build();
+
+            connection.on("ReceiveResults", (id, results) => {
+                if (id === surveyId) {
+                    displayResults(results);
+                }
+            });
+
+            connection.start().catch(err => console.error(err.toString()));
+
+            document.getElementById('submitSurveyBtn').addEventListener('click', function () {
+                // Collect answers from form
+                const answers = {};
+                const question1 = document.querySelector('textarea[name="answers[Question1]"]');
+                const question2 = document.querySelector('select[name="answers[Question2]"]');
+                
+                if (question1) answers['Question1'] = question1.value.trim();
+                if (question2) answers['Question2'] = question2.value;
+
+                // Send via SignalR
+                connection.invoke("SendResponse", surveyId, answers).catch(err => console.error(err.toString()));
+
+                // Show thank you message and redirect after delay
+                alert('Дякуємо! Опитування успішно завершено та надіслано.');
+                setTimeout(() => {
+                    window.location.href = '@Url.Action("Index", "Home")';
+                }, 1500);
+            });
+
+            function displayResults(results) {
+                const container = document.getElementById('resultsContainer');
+                if (!results || Object.keys(results).length === 0) {
+                    container.innerHTML = '<p>Поки що немає результатів.</p>';
+                    return;
+                }
+
+                let html = '<table class="table table-sm table-bordered">';
+                html += '<thead><tr><th>Питання</th><th>Відповіді</th></tr></thead><tbody>';
+                
+                for (const [questionId, answerCounts] of Object.entries(results)) {
+                    html += `<tr><td>${questionId}</td><td>`;
+                    const answers = [];
+                    for (const [answer, count] of Object.entries(answerCounts)) {
+                        answers.push(`${answer}: ${count}`);
+                    }
+                    html += answers.join('<br>');
+                    html += '</td></tr>';
+                }
+                
+                html += '</tbody></table>';
+                container.innerHTML = html;
+            }
+        });
+    </script>
+}

@@ -1,0 +1,31 @@
+﻿@model Survey
+
+<div class="container mt-4">
+    <h2>@(Model.SurveyID == 0 ? "Створення нового опитування" : "Редагування опитування")</h2>
+    <hr />
+
+    <form asp-action="Save" method="post">
+        <input type="hidden" asp-for="SurveyID" />
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Назва опитування</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Опис опитування</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Category" class="form-label">Категорія</label>
+            <input asp-for="Category" class="form-control" />
+            <span asp-validation-for="Category" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Зберегти</button>
+        <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+    </form>
+</div>

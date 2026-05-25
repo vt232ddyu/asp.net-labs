@@ -1,0 +1,17 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.Components.Authorization
+
+<PageTitle>Home</PageTitle>
+
+<h1>Survey Management System</h1>
+
+<p>Welcome to the Survey Management System built with Blazor WebAssembly!</p>
+
+<AuthorizeView>
+    <Authorized>
+        <p>You are logged in. <a href="/surveys">Go to Surveys</a></p>
+    </Authorized>
+    <NotAuthorized>
+        <p>Please <a href="/login">login</a> or <a href="/register">register</a> to access surveys.</p>
+    </NotAuthorized>
+</AuthorizeView>

@@ -1,0 +1,48 @@
+﻿@model SurveyProgress
+@{
+    var survey = ViewBag.Survey as Survey;
+    ViewBag.Title = survey?.Title;
+}
+
+<div class="card shadow border-0 p-4 mb-4">
+    <h2 class="fw-bold text-dark">@survey?.Title</h2>
+    <p class="text-muted">Категорія: <span class="badge bg-secondary">@survey?.Category</span></p>
+    <p class="lead">@survey?.Description</p>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        ℹ️ @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form method="post" id="surveyForm">
+    <input type="hidden" name="surveyId" value="@Model.SurveyId" />
+
+    <div class="card shadow-sm border-0 mb-3 p-3">
+        <label class="form-label fw-bold">1. Що ви думаєте про розвиток цієї сфери найближчим часом?</label>
+        <textarea name="answers[Question1]" class="form-control" rows="3">@(Model.Answers.ContainsKey("Question1") ? Model.Answers["Question1"] : "")</textarea>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 p-3">
+        <label class="form-label fw-bold">2. Оцініть актуальність теми від 1 до 5:</label>
+        <select name="answers[Question2]" class="form-select">
+            <!option value="" @(!Model.Answers.ContainsKey("Question2") ? "selected" : "")>-- Оберіть оцінку --</!option>
+            <!option value="1" @(Model.Answers.ContainsKey("Question2") && Model.Answers["Question2"] == "1" ? "selected" : "")>1 - Зовсім не актуально</!option>
+            <!option value="3" @(Model.Answers.ContainsKey("Question2") && Model.Answers["Question2"] == "3" ? "selected" : "")>3 - Нейтрально</!option>
+            <!option value="5" @(Model.Answers.ContainsKey("Question2") && Model.Answers["Question2"] == "5" ? "selected" : "")>5 - Надзвичайно важливо</!option>
+        </select>
+    </div>
+
+    <div class="d-flex gap-3">
+        <button type="submit" formaction="@Url.Action("SaveDraft", "Survey")" class="btn btn-warning px-4 py-2 text-dark fw-bold rounded-pill shadow-sm">
+            💾 Зберегти чернетку (в Сесію)
+        </button>
+        <button type="submit" formaction="@Url.Action("SubmitSurvey", "Survey")" class="btn btn-success px-4 py-2 fw-bold rounded-pill shadow-sm">
+            🚀 Завершити та надіслати
+        </button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-light px-4 py-2 border rounded-pill">Назад</a>
+    </div>
+</form>

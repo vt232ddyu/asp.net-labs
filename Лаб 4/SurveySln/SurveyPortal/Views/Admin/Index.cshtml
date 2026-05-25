@@ -1,0 +1,47 @@
+﻿@model IEnumerable<SurveyPortal.Models.Survey>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Управління опитуваннями (Адмін-панель)</h2>
+        <a asp-action="Create" class="btn btn-success rounded-pill">➕ Створити опитування</a>
+    </div>
+
+    @if (TempData["message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm">
+            ✅ @TempData["message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Категорія</th>
+                    <th class="text-center">Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.SurveyID</td>
+                        <td class="fw-bold">@item.Title</td>
+                        <td><span class="badge bg-secondary">@item.Category</span></td>
+                        <td class="text-center">
+                            <form asp-action="Delete" method="get" class="d-inline">
+                                <input type="hidden" name="surveyId" value="@item.SurveyID" />
+                                <a asp-action="Details" asp-route-surveyId="@item.SurveyID" class="btn btn-info btn-sm text-white px-3 rounded-pill">Деталі</a>
+                                <a asp-action="Edit" asp-route-surveyId="@item.SurveyID" class="btn btn-warning btn-sm px-3 rounded-pill">Редагувати</a>
+                                <button type="submit" class="btn btn-danger btn-sm px-3 rounded-pill">Видалити</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
